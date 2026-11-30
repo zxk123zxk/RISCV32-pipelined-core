@@ -1,4 +1,7 @@
-module fan_test_top
+module fan_test_top #(
+    parameter int unsigned SYS_CLK_HZ = 200_000_000,
+    parameter int unsigned UART_BAUD  = 9_600
+)
 (
     input  logic sys_clk_p,
     input  logic sys_clk_n,
@@ -13,7 +16,7 @@ module fan_test_top
 );
 
 // ==========================================================
-// 正点原子100MHz差分系统时钟
+// 官方板200MHz差分系统时钟
 // ==========================================================
 
 logic sys_clk;
@@ -30,7 +33,10 @@ IBUFDS u_sys_clk_ibufds
 // 大约10ms
 // ==========================================================
 
-logic [19:0] rst_cnt = 20'd0;
+localparam int unsigned RESET_HOLD_CYCLES = SYS_CLK_HZ / 100;
+localparam int unsigned RESET_CNT_WIDTH = $clog2(RESET_HOLD_CYCLES + 1);
+
+logic [RESET_CNT_WIDTH-1:0] rst_cnt = '0;
 
 logic rst_n = 1'b0;
 
@@ -41,8 +47,7 @@ begin
     begin
 
         if (
-            rst_cnt >=
-            20'd999_999
+            rst_cnt >= RESET_HOLD_CYCLES - 1
         )
         begin
             rst_n <= 1'b1;
@@ -76,7 +81,7 @@ logic
 // ==========================================================
 // UART命令
 //
-// 115200-8N1
+// UART_BAUD-8N1
 // fan auto
 // fan manual 0~100
 // ==========================================================
@@ -86,8 +91,8 @@ logic       cmd_manual;
 logic [7:0] cmd_manual_duty;
 
 uart_fan_cmd #(
-    .CLK_HZ (100_000_000),
-    .BAUD   (115_200)
+    .CLK_HZ (SYS_CLK_HZ),
+    .BAUD   (UART_BAUD)
 )
 u_uart_fan_cmd
 (
@@ -239,7 +244,7 @@ end
 // ==========================================================
 
 sht30_oled_ctrl #(
-    .CLK_HZ    (100_000_000),
+    .CLK_HZ    (SYS_CLK_HZ),
     .I2C_HZ    (100_000),
 
     .OLED_ADDR (7'h3C),
@@ -275,7 +280,7 @@ u_sht30_oled_ctrl
 // ==========================================================
 
 fan_pwm #(
-    .CLK_HZ (100_000_000),
+    .CLK_HZ (SYS_CLK_HZ),
 
     .PWM_HZ (25_000)
 )
@@ -301,8 +306,8 @@ endmodule
 // ==========================================================
 
 module uart_fan_cmd #(
-    parameter int unsigned CLK_HZ = 100_000_000,
-    parameter int unsigned BAUD   = 115_200
+    parameter int unsigned CLK_HZ = 200_000_000,
+    parameter int unsigned BAUD   = 9_600
 )(
     input  logic      clk,
     input  logic      rst_n,

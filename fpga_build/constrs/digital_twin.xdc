@@ -159,6 +159,21 @@ set_property IOSTANDARD LVCMOS18 [get_ports { virtual_seg[31] }]
 set_property PACKAGE_PIN AK26 [get_ports { virtual_seg[30] }]
 set_property IOSTANDARD LVCMOS18 [get_ports { virtual_seg[30] }]
 
+# OLED + SHT30 shared I2C and 4-pin PWM fan on official J7 DEBUG header.
+# J7-1  = DEBUG_1 = FPGA PACKAGE_PIN G17 -> i2c_sda
+# J7-2  = DEBUG_2 = FPGA PACKAGE_PIN G18 -> i2c_scl
+# J7-3  = DEBUG_3 = FPGA PACKAGE_PIN F17 -> fan_pwm
+# J7-20 = +3.3V, J7-11..J7-19 = GND. Power pins are not constrained in XDC.
+set_property PACKAGE_PIN <??????????> [get_ports fan_pwm]
+set_property IOSTANDARD <??Bank??????> [get_ports fan_pwm]
+
+set_property PACKAGE_PIN <?????SDA???> [get_ports i2c_sda]
+set_property IOSTANDARD <??Bank??????> [get_ports i2c_sda]
+set_property PULLUP true [get_ports i2c_sda]
+
+set_property PACKAGE_PIN <?????SCL???> [get_ports i2c_scl]
+set_property IOSTANDARD <??Bank??????> [get_ports i2c_scl]
+set_property PULLUP true [get_ports i2c_scl]
 # EX2 -> EX1 zero-bubble forwarding is the 300 MHz critical cone.  The
 # reported path is dominated by routing (3.626 ns of 4.236 ns), not LUT depth,
 # so adding a pipeline register here would only create RAW bubbles and reduce
